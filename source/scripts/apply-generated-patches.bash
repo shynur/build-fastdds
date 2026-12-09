@@ -19,6 +19,7 @@ TARGET_DIR="${REPO_ROOT}/projects/urpc2"
 # 按顺序施加: 后一个补丁的上下文建立在前一个之上.
 PATCHES=(
     urpc2-client-pending-registration.patch
+    urpc2-client-unmatched-reply-log.patch
 )
 
 for name in "${PATCHES[@]}"; do

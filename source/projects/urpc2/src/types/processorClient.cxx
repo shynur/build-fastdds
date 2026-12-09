@@ -24,6 +24,7 @@
 #include <atomic>
 #include <exception>
 #include <future>
+#include <iostream>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -174,6 +175,15 @@ private:
                 {
                     pending_results_.erase(it);
                 }
+            }
+            else
+            {
+                // Usually harmless -- a second instance with the same name also answers a
+                // call and only the first reply is consumed -- but it is also exactly what
+                // a reply that arrived before its pending_results_ registration looks
+                // like, so make it visible instead of discarding it silently.
+                std::cerr << "[urpc2] reply dropped: no pending request for sample identity "
+                          << sample_id << '\n';
             }
         }
     }

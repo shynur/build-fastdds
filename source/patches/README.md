@@ -49,6 +49,18 @@
 - **上游状态**: 该模板在 eProsima/Fast-DDS-Gen (`src/main/java/com/eprosima/fastdds/idl/
   templates/ClientSource.stg`), 本仓库不含生成器模板; 本补丁是本地覆盖, 上游未修.
 
+## `urpc2-client-unmatched-reply-log.patch`
+
+在 `urpc2-client-pending-registration.patch` 之后施加.  给 `process_reply()` 补一个
+`else` 分支: 查不到对应 `pending_results_` 条目时, 往 stderr 打一行
+(`[urpc2] reply dropped: no pending request for sample identity <id>`), 而不是静默丢弃.
+
+- **为何需要**: 丢弃路径此前完全没有输出, 现场只能看到「服务端成功 + 调用方 30 s 超时」,
+  两者对不上.  有这行日志, 下次现场就能直接判定是不是这条路径.
+- **不改行为**: 仅在原本静默丢弃的分支上加一行日志, 投递/丢弃/擦除逻辑不变.
+- **可能良性触发**: 同名实例都会应答同一次调用, 只有先到的回复被消费, 其余回复本来就会
+  走到这个分支.  因此该行日志不等于故障, 但它把「回包先于登记」这一类问题暴露出来.
+
 ## `urpc2-client-*.patch` 何时施加
 
 `gen-types.bash` 在生成 `processor.idl` 的产物之后调用 `apply-generated-patches.bash`,
