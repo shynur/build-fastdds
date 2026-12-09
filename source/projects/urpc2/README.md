@@ -245,3 +245,10 @@ DONE node1
 
 `src/types/` 下的文件由 `processor.idl` 生成.  除非正在刷新生成输出本身, 否则
 不要手动编辑这些文件.
+
+生成器 (eProsima/Fast-DDS-Gen, 版本由 `Fast-DDS/fastdds.repos` 固定) 不在本仓库内,
+因此对生成代码的本地修正一律以补丁形式放在 `source/patches/` 下, 由
+`scripts/gen-types.bash` 在**每次生成之后**调用 `scripts/apply-generated-patches.bash`
+施加 (`urpc2-client-pending-registration.patch` 等, 见 `source/patches/README.md`).
+入库的 `processorClient.cxx` 已经是打过补丁的版本, 与 CI 产出的生成物一致; 刷新生成物
+时不需要也不应该手工把补丁再打一遍 -- 钩子会做, 且打不上时会直接失败.

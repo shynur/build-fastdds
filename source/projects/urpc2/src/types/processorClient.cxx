@@ -207,10 +207,15 @@ private:
             std::shared_ptr<T> result,
             std::promise<TResult>& promise)
     {
+        // Hold mtx_ across send + registration.  process_reply() runs on the reply
+        // thread and looks the sample identity up under mtx_; while the lock is held
+        // here it blocks, so a reply can never be processed before its entry exists
+        // in pending_results_ (previously such a reply was silently dropped and the
+        // caller waited for its full timeout).
+        std::lock_guard<std::mutex> _ (mtx_);
         result->info.related_sample_identity.writer_guid(requester_->get_requester_reader()->guid());
         if (fdds::RETCODE_OK == requester_->send_request((void*)&request, result->info))
         {
-            std::lock_guard<std::mutex> _ (mtx_);
             pending_results_[result->info.related_sample_identity] = result;
         }
         else
@@ -227,10 +232,15 @@ private:
             const RequestType& request,
             std::shared_ptr<T> result)
     {
+        // Hold mtx_ across send + registration.  process_reply() runs on the reply
+        // thread and looks the sample identity up under mtx_; while the lock is held
+        // here it blocks, so a reply can never be processed before its entry exists
+        // in pending_results_ (previously such a reply was silently dropped and the
+        // caller waited for its full timeout).
+        std::lock_guard<std::mutex> _ (mtx_);
         result->info.related_sample_identity.writer_guid(requester_->get_requester_reader()->guid());
         if (fdds::RETCODE_OK == requester_->send_request((void*)&request, result->info))
         {
-            std::lock_guard<std::mutex> _ (mtx_);
             pending_results_[result->info.related_sample_identity] = result;
         }
         else

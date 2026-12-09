@@ -10,7 +10,8 @@
 2. **generate** (架构无关, 只跑一次, `ubuntu-latest`): `checkout` (`submodules: true`) →
    `setup-java` (JDK 11) → `scripts/build-fastddsgen.bash` 按 `Fast-DDS/fastdds.repos` 固定的版本
    构建 `fastddsgen` → `scripts/gen-types.bash` 由各 IDL 生成 `tests/*/src/types/` 与
-   `projects/urpc2/src/types/` 下的类型/RPC 代码 → 打包成 `generated-types.tar.gz` 上传为 artifact.  (`fastddsgen` 是 Java 工具, 刻意与
+   `projects/urpc2/src/types/` 下的类型/RPC 代码, 并对 urpc2 生成客户端施加
+   `source/patches/urpc2-client-*.patch` (打不上则失败) → 打包成 `generated-types.tar.gz` 上传为 artifact.  (`fastddsgen` 是 Java 工具, 刻意与
    只装 `g++`/clang 的 build 容器分离.)
 3. **build** (x64 / arm64 各一, `needs: [meta, generate]`, 分别跑在 `ubuntu-latest` 与
    `ubuntu-24.04-arm` runner 上):
